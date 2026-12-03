@@ -7,3 +7,5 @@ Disallow: /api/
 Disallow: /.vscode/
 Disallow: /node_modules/
 Disallow: /dist/
+
+Sitemap: https://contentchecker.dpdns.org/sitemap.xml
