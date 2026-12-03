@@ -98,15 +98,15 @@ test("scans using D1 patterns and preserves the analyzer response shape", async 
   });
 });
 
-test("returns the allowed origin headers for the existing checker origin", async () => {
+test("returns CORS headers for the local development origin", async () => {
   const response = await handleAnalyzeContentRequest(
     new Request("https://contentchecker-d1-migrated.example/api/analyze-content", {
       method: "OPTIONS",
-      headers: { origin: "https://brainly-ban-checker.vercel.app" },
+      headers: { origin: "http://localhost:3000" },
     }),
     null,
   );
   assert.equal(response.status, 200);
-  assert.equal(response.headers.get("access-control-allow-origin"), "https://brainly-ban-checker.vercel.app");
+  assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3000");
   assert.equal(response.headers.get("access-control-allow-methods"), "POST, OPTIONS");
 });
