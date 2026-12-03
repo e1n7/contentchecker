@@ -42,13 +42,6 @@ For Cloudflare Workers Builds, configure the repository root as `/`, the product
 
 Worker Previews require a `previews` block in Wrangler configuration. Because this app reads data from D1, configure a separate preview/test D1 database before enabling Preview builds; do not point previews at the production word list or rate-limit tables. Until that is set up, keep Preview builds disabled.
 
-## Google site verification
-
-The verification files are kept in `public/` and are served from the site root:
-
-- `/googleb5bf89e18c0c4001.html`
-- `/googlecfdf486f910c800d.html`
-
 ## Checks
 
 ```bash
