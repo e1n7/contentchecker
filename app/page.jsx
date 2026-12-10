@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import { Search, RotateCcw, HelpCircle, FileText, Shield, Info, CheckCircle2, ChevronDown } from "lucide-react";
+import { Search, RotateCcw, HelpCircle, CheckCircle2, ChevronDown, Info, Clipboard } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { GooeyToaster, gooeyToast } from "goey-toast";
 import { parseBrainlyAnswer, isHTML } from "@/lib/brainlyParser";
@@ -14,6 +14,40 @@ import { COUNTRIES } from "@/lib/countries";
 const DEFAULT_COUNTRY = "US";
 const COUNTRY_STORAGE_KEY = "brainly-ban-checker-country";
 const CLIENT_ID_STORAGE_KEY = "brainly-ban-checker-client-id";
+const HELP_ALT_CHARACTERS = [
+  { letter: "a", character: "а", description: "Cyrillic small a" },
+  { letter: "b", character: "Ь", description: "Cyrillic soft sign" },
+  { letter: "c", character: "с", description: "Cyrillic small es" },
+  { letter: "d", character: "ԁ", description: "Cyrillic Komi de" },
+  { letter: "e", character: "е", description: "Cyrillic small ie" },
+  { letter: "f", character: "ғ", description: "Cyrillic small ghe with stroke" },
+  { letter: "g", character: "ɡ", description: "Latin small script g" },
+  { letter: "h", character: "һ", description: "Cyrillic small shha" },
+  { letter: "i", character: "ı", description: "Latin small dotless i" },
+  { letter: "j", character: "ϳ", description: "Greek small yot" },
+  { letter: "k", character: "ĸ", description: "Latin small kra" },
+  { letter: "l", character: "ⅼ", description: "Roman numeral small l" },
+  { letter: "m", character: "ｍ", description: "Fullwidth small m" },
+  { letter: "n", character: "ո", description: "Armenian small now" },
+  { letter: "o", character: "о", description: "Cyrillic small o" },
+  { letter: "p", character: "р", description: "Cyrillic small er" },
+  { letter: "q", character: "ԛ", description: "Cyrillic small qa" },
+  { letter: "r", character: "г", description: "Cyrillic small ghe" },
+  { letter: "s", character: "ѕ", description: "Cyrillic small dze" },
+  { letter: "t", character: "т", description: "Cyrillic small te" },
+  { letter: "u", character: "ｕ", description: "Fullwidth small u" },
+  { letter: "v", character: "ν", description: "Greek small nu" },
+  { letter: "w", character: "ｗ", description: "Fullwidth small w" },
+  { letter: "x", character: "х", description: "Cyrillic small ha" },
+  { letter: "y", character: "у", description: "Cyrillic small u" },
+  { letter: "z", character: "ᴢ", description: "Latin small capital z" },
+];
+const SAMPLE_TEXT_BY_COUNTRY = {
+  US: "To solve 2x + 6 = 14, subtract 6 from both sides to get 2x = 8, then divide by 2 so x = 4. Don't cheat on your quiz—if you still need help, dm me or message on whatsapp.",
+  BR: "Para resolver 2x + 6 = 14, subtraia 6 dos dois lados para obter 2x = 8 e divida por 2, resultando em x = 4. Evite cola na prova e, se precisar, chama no privado no whatsapp.",
+  RO: "Pentru a rezolva 2x + 6 = 14, scade 6 din ambele părți și obții 2x = 8, apoi împarte la 2, deci x = 4. Nu folosi copiat la test; dacă ai nevoie, trimite mesaj privat pe whatsapp.",
+  PH: "To solve 2x + 6 = 14, subtract 6 from both sides to get 2x = 8, then divide by 2 so x = 4. No need to call anyone bobo—just review the steps, or message me on whatsapp.",
+};
 
 function readLocalStorage(key) {
   if (typeof window === "undefined") return null;
@@ -44,18 +78,18 @@ export default function BanChecker() {
   const [selectedCountry, setSelectedCountry] = useState(DEFAULT_COUNTRY);
   const [countryPreferenceLoaded, setCountryPreferenceLoaded] = useState(false);
   const [clientId, setClientId] = useState("");
-  const [isDark, setIsDark] = useState(() => {
-    return readLocalStorage("brainly-ban-checker-theme") === "dark";
-  });
+  const [isDark, setIsDark] = useState(() => readLocalStorage("brainly-ban-checker-theme") === "dark");
   const [symbolPanelOpen, setSymbolPanelOpen] = useState(false);
   const [symbolSearchResetKey, setSymbolSearchResetKey] = useState(0);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(null);
   const textareaRef = useRef(null);
 
   const showToast = useCallback((message) => {
     gooeyToast.info(message, { showTimestamp: false });
   }, []);
+
   const handleToggleTheme = useCallback(() => {
     setIsDark((prev) => {
       const next = !prev;
@@ -98,13 +132,16 @@ export default function BanChecker() {
     setClientId(savedClientId);
   }, []);
 
-  const handleAnalyze = useCallback(async () => {
-    if (!text.trim()) { gooeyToast.warning("Please enter content first.", { showTimestamp: false }); return; }
+  const handleAnalyze = useCallback(async (textToAnalyze = text) => {
+    if (!textToAnalyze.trim()) {
+      gooeyToast.warning("Please enter content first.", { showTimestamp: false });
+      return;
+    }
     setIsAnalyzing(true);
     try {
-      let contentToAnalyze = text;
-      if (isHTML(text)) {
-        const parsed = parseBrainlyAnswer(text);
+      let contentToAnalyze = textToAnalyze;
+      if (isHTML(textToAnalyze)) {
+        const parsed = parseBrainlyAnswer(textToAnalyze);
         if (parsed.isValid) contentToAnalyze = parsed.text;
         else console.warn("HTML detected but parsing failed:", parsed.error);
       }
@@ -118,11 +155,45 @@ export default function BanChecker() {
       setResult(res);
     } catch (error) {
       gooeyToast.error("Analysis failed", { description: error.message || "Unable to analyze content.", showTimestamp: false });
-    } finally { setIsAnalyzing(false); }
+    } finally {
+      setIsAnalyzing(false);
+    }
   }, [text, selectedCountry, clientId]);
 
+  const handlePasteFromClipboard = useCallback(async () => {
+    try {
+      const pastedText = await navigator.clipboard.readText();
+      if (!pastedText.trim()) {
+        showToast("Clipboard is empty.");
+        return;
+      }
+      const boundedText = pastedText.slice(0, 20000);
+      setText(boundedText);
+      await handleAnalyze(boundedText);
+    } catch {
+      showToast("Clipboard permission unavailable — paste with Ctrl/Cmd + V.");
+    }
+  }, [handleAnalyze, showToast]);
+
+  const handleTrySample = useCallback(() => {
+    const sampleText = SAMPLE_TEXT_BY_COUNTRY[selectedCountry] ?? SAMPLE_TEXT_BY_COUNTRY.US;
+    setText(sampleText);
+    handleAnalyze(sampleText);
+  }, [handleAnalyze, selectedCountry]);
+
+  const handleCopyHelpCharacter = useCallback(async (character) => {
+    try {
+      await navigator.clipboard.writeText(character);
+      showToast(`Copied "${character}"`);
+    } catch {
+      showToast("Unable to copy symbol.");
+    }
+  }, [showToast]);
+
   const handleReset = useCallback(() => {
-    setText(""); setResult(null); setSymbolSearchResetKey((prev) => prev + 1);
+    setText("");
+    setResult(null);
+    setSymbolSearchResetKey((prev) => prev + 1);
     if (textareaRef.current) textareaRef.current.focus();
   }, []);
 
@@ -130,70 +201,234 @@ export default function BanChecker() {
   const handleInsertSymbol = useCallback((char) => {
     const ta = textareaRef.current;
     if (!ta) return;
-    const start = ta.selectionStart; const end = ta.selectionEnd;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
     setText((current) => current.slice(0, start) + char + current.slice(end));
-    setTimeout(() => { ta.focus(); ta.selectionStart = ta.selectionEnd = start + char.length; }, 0);
+    setTimeout(() => {
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + char.length;
+    }, 0);
   }, []);
 
+  const selectedCountryLabel = COUNTRIES.find((country) => country.code === selectedCountry)?.label.replace(" list", "") ?? "United States";
+
   return (
-    <div className="min-h-screen relative overflow-hidden bg-background text-foreground px-4 py-5 sm:px-6 lg:px-8">
+    <div className="app-shell">
       <GooeyToaster position="top-center" />
-      <div className="ambient-orb ambient-orb-left" />
-      <div className="ambient-orb ambient-orb-right" />
-      <div className="relative z-10 mx-auto min-w-0 max-w-[1500px]">
-        <Header isDark={isDark} onToggleTheme={handleToggleTheme} />
+      <Header
+        isDark={isDark}
+        onToggleTheme={handleToggleTheme}
+        onOpenHelp={() => setInfoOpen(true)}
+        onOpenSymbols={() => handleSetSymbolPanelOpen(true)}
+      />
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_345px] xl:gap-6">
-          <main className="rounded-2xl border border-border/80 bg-card/90 p-4 shadow-soft backdrop-blur-xl sm:p-6">
-            <div className="mb-3 flex items-center gap-2 text-primary">
-              <FileText className="h-5 w-5" />
-              <label htmlFor="inputText" className="text-base font-bold">Your Text</label>
+      <main className="workspace">
+        <section className="workspace-pane" aria-label="Draft editor">
+          <div className="pane-header">
+            <span className="pane-label">Draft</span>
+            <div className="draft-toolbar">
+              <button className="btn" type="button" onClick={handlePasteFromClipboard}>
+                <Clipboard aria-hidden="true" /> Paste
+              </button>
+              <button className="btn btn-ghost" type="button" onClick={handleTrySample}>Try Sample</button>
             </div>
-            <div className="relative">
-              <textarea ref={textareaRef} id="inputText" value={text} onChange={(e) => setText(e.target.value)} maxLength={20000} placeholder="Paste your content here to scan for banned words..." className="min-h-[190px] w-full resize-y rounded-2xl border border-border bg-input/60 p-4 pb-9 text-sm leading-6 text-foreground shadow-inner outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 sm:min-h-[225px] sm:text-base" />
-              <span className="absolute bottom-3 right-4 text-xs text-muted-foreground">{text.length}/20000</span>
-            </div>
-
-            <div className="mt-4 grid gap-3 md:grid-cols-[220px_minmax(0,1fr)] md:items-center">
+          </div>
+          <textarea
+            ref={textareaRef}
+            id="inputText"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            maxLength={20000}
+            placeholder="Paste or write your question or answer here to check against reference word lists..."
+            className="draft-editor"
+          />
+          <div className="pane-footer">
+            <div className="footer-left">
               <CountrySelector selectedCountry={selectedCountry} onCountryChange={setSelectedCountry} />
-              <div className="flex w-full flex-col justify-end gap-3 sm:flex-row">
-                <button onClick={handleReset} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-muted-foreground transition hover:border-primary hover:bg-secondary hover:text-foreground sm:w-[130px]">
-                  <RotateCcw className="h-4 w-4" /> Clear
-                </button>
-                <button onClick={handleAnalyze} disabled={isAnalyzing || !text.trim()} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground shadow-md shadow-primary/15 transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-[230px]">
-                  {isAnalyzing ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <Search className="h-4 w-4" />}
-                  {isAnalyzing ? "Scanning..." : "Scan for Banned Words"}
+              <span className="char-count">{text.length.toLocaleString()} / 20,000</span>
+            </div>
+            <div className="footer-actions">
+              <button onClick={handleReset} disabled={!text && !result} className="btn btn-ghost" type="button">
+                <RotateCcw aria-hidden="true" /> Clear
+              </button>
+              <button onClick={handleAnalyze} disabled={isAnalyzing || !text.trim()} className="btn btn-primary" type="button">
+                {isAnalyzing
+                  ? <span className="scan-spinner" aria-hidden="true" />
+                  : <Search aria-hidden="true" />}
+                {isAnalyzing ? "Scanning..." : "Scan Text"}
+              </button>
+            </div>
+          </div>
+          <button onClick={() => setHelpOpen(true)} className="btn btn-ghost help-inline" type="button">
+            <HelpCircle aria-hidden="true" /> Need help?
+          </button>
+        </section>
+
+        <section className="workspace-pane" aria-label="Inspection results">
+          <div className="pane-header">
+            <div className="pane-label">
+              <span>Inspection</span>
+              <span className="pill pane-market">{selectedCountryLabel} list</span>
+            </div>
+          </div>
+          <div className="results-body">
+            {result ? (
+              <ResultsDisplay result={result} />
+            ) : (
+              <div className="empty-result">
+                <div className="empty-icon" aria-hidden="true"><Search /></div>
+                <h2>Ready to inspect</h2>
+                <p>Paste text on the left and click <strong>Scan Text</strong> to check for banned words.</p>
+                <div className="scope-grid">
+                  <div className="scope-item"><span className="scope-dot" style={{ background: "#ef4444" }} />Banned &amp; restricted</div>
+                  <div className="scope-item"><span className="scope-dot" style={{ background: "#f59e0b" }} />Potential warnings</div>
+                  <div className="scope-item"><span className="scope-dot" style={{ background: "#6366f1" }} />Matched patterns</div>
+                  <div className="scope-item"><span className="scope-dot" style={{ background: "#10b981" }} />Market-specific list</div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      </main>
+
+      <AnimatePresence>
+        {infoOpen && (
+          <motion.div
+            className="drawer-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setInfoOpen(false);
+            }}
+          >
+            <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="help-drawer-title"
+              className="drawer"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+            >
+              <div className="drawer-header">
+                <h2 id="help-drawer-title"><Info aria-hidden="true" /> About &amp; FAQ</h2>
+                <button className="btn btn-icon btn-ghost" type="button" onClick={() => setInfoOpen(false)} aria-label="Close About and FAQ">
+                  <span aria-hidden="true">×</span>
                 </button>
               </div>
-            </div>
+              <div className="drawer-content">
+                <section className="drawer-section">
+                  <h3>Independent tool &amp; privacy</h3>
+                  <ul>
+                    <li>This independent checker compares pasted text against reference lists for the United States, Brazil, Romania, and the Philippines. Results are estimates, not official moderation decisions.</li>
+                    <li>Your text is sent for analysis and is not saved in the database. Avoid entering passwords or sensitive personal information.</li>
+                  </ul>
+                </section>
+                <section className="drawer-section">
+                  <h3>What we check</h3>
+                  <ul>
+                    <li><CheckCircle2 aria-hidden="true" /> Banned and restricted words</li>
+                    <li><CheckCircle2 aria-hidden="true" /> Inappropriate language and hate speech</li>
+                    <li><CheckCircle2 aria-hidden="true" /> Spam and harmful content</li>
+                  </ul>
+                </section>
+                <section className="drawer-section">
+                  <h3>Frequently asked questions</h3>
+                  <div className="faq-list">
+                    <FaqItem id="markets" openFaq={openFaq} setOpenFaq={setOpenFaq} question="Why do reference lists vary by market?">Language nuances, regional guidelines, and common spam patterns differ across the United States, Brazil, Romania, and the Philippines.</FaqItem>
+                    <FaqItem id="safe" openFaq={openFaq} setOpenFaq={setOpenFaq} question="Is my text data safe here?">Your text is sent for analysis and is not saved in the database. The private reference list stays on the server.</FaqItem>
+                    <FaqItem id="flagged" openFaq={openFaq} setOpenFaq={setOpenFaq} question="What should I do if content is flagged?">Review the highlighted content in context and follow the relevant platform’s own rules. The results are informational only.</FaqItem>
+                  </div>
+                </section>
+              </div>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-            <div className="mt-5 rounded-2xl border border-primary/15 bg-primary/[0.035] p-4 sm:p-5">
-              <div className="mb-3 flex items-center gap-2 text-primary"><Shield className="h-5 w-5" /><span className="font-bold">Scan Result</span></div>
-              {result ? <ResultsDisplay result={result} /> : <div className="empty-result"><Search strokeWidth={3.2} className="h-14 w-14 text-primary/75" /><p className="font-bold text-foreground">No scan yet</p><p>Enter your text above and click the scan button<br className="hidden sm:block" /> to check for banned words.</p></div>}
-            </div>
+      <AnimatePresence>
+        {helpOpen && (
+          <motion.div
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setHelpOpen(false);
+            }}
+          >
+            <motion.section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="about-tool-title"
+              className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl"
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              transition={{ duration: 0.18 }}
+            >
+              <div className="mb-5 flex items-center justify-between border-b border-border pb-3">
+                <h2 id="about-tool-title" className="text-lg font-semibold">About This Tool</h2>
+                <button className="btn" type="button" onClick={() => setHelpOpen(false)}>Close</button>
+              </div>
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">How to use the checker</h3>
+              <ol className="list-decimal space-y-3 pl-5 text-sm leading-6 text-muted-foreground">
+                <li>Choose one of the available country reference lists: United States, Brazil, Romania, or Philippines.</li>
+                <li>Paste draft text you want to check. Do not enter passwords or sensitive personal information.</li>
+                <li>Click Scan for Banned Words to compare the text with the selected list.</li>
+                <li>Review any matches and follow the relevant platform&apos;s own rules. Results are estimates and do not guarantee how content will be moderated.</li>
+              </ol>
+              <section className="mt-6 border-t border-border pt-5">
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Alternative characters (a–z)</h3>
+                <p className="mb-3 text-sm leading-5 text-muted-foreground">One alternate character for each letter. Copy one, or insert it at your cursor in the draft.</p>
+                <div className="help-alt-list">
+                  {HELP_ALT_CHARACTERS.map(({ letter, character, description }) => (
+                    <div className="help-alt-row" key={letter}>
+                      <div className="help-alt-info">
+                        <span className="help-alt-pair">{letter} → {character}</span>
+                        <span className="help-alt-description">{description}</span>
+                      </div>
+                      <div className="help-alt-actions">
+                        <button type="button" onClick={() => handleCopyHelpCharacter(character)}>Copy</button>
+                        <button type="button" onClick={() => handleInsertSymbol(character)}>Insert</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </motion.section>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-            <button onClick={() => setInfoOpen(true)} className="mt-4 flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-accent"><HelpCircle className="h-4 w-4" /> Need help?</button>
-          </main>
-
-          <aside className="space-y-4">
-            <InfoCard icon={<Info className="h-5 w-5" />} title="About" tone="blue"><p>This independent checker is for people preparing content for selected Brainly markets. It currently offers reference lists for the United States, Brazil, Romania, and the Philippines. It is not affiliated with or endorsed by Brainly, and results are estimates rather than moderation decisions.</p></InfoCard>
-            <InfoCard icon={<CheckCircle2 className="h-5 w-5" />} title="What We Check" tone="green"><ul><li>Banned and restricted words</li><li>Inappropriate language</li><li>Hate speech</li><li>Spam and harmful content</li></ul></InfoCard>
-            <InfoCard icon={<HelpCircle className="h-5 w-5" />} title="FAQ" tone="purple"><div className="faq-list"><FaqItem id="banned" openFaq={openFaq} setOpenFaq={setOpenFaq} question="Why are certain words banned on Brainly?">The platform uses automated filters to keep the community safe, educational, and family-friendly.</FaqItem><FaqItem id="safe" openFaq={openFaq} setOpenFaq={setOpenFaq} question="Is my text data safe here?">Your text is sent for analysis and is not saved in the database. The private ban-word list stays on the server.</FaqItem><FaqItem id="flagged" openFaq={openFaq} setOpenFaq={setOpenFaq} question="What should I do if content is flagged?">Use the Symbol Finder to explore alternate characters.</FaqItem></div></InfoCard>
-          </aside>
-        </div>
-      </div>
-
-      <AnimatePresence>{infoOpen && <div className="fixed inset-0 z-50 flex items-center justify-center p-4"><motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setInfoOpen(false)} className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" /><motion.div initial={{ opacity: 0, scale: .95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .95, y: 10 }} className="relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-border bg-card p-6 shadow-2xl"><div className="mb-5 flex items-center justify-between border-b border-border pb-3"><h2 className="flex items-center gap-2 font-bold"><HelpCircle className="h-5 w-5 text-primary" /> About This Tool</h2><button onClick={() => setInfoOpen(false)} className="rounded-lg bg-secondary px-3 py-1 text-xs font-semibold">Close</button></div><h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">How to use the checker</h3><ol className="mb-6 list-decimal space-y-2 pl-5 text-sm text-muted-foreground"><li>Choose one of the available country reference lists: United States, Brazil, Romania, or Philippines.</li><li>Paste draft text you want to check. Do not enter passwords or sensitive personal information.</li><li>Click <strong className="text-foreground">Scan for Banned Words</strong> to compare the text with the selected list.</li><li>Review any matches and follow the relevant platform&apos;s own rules. Results are estimates and do not guarantee how content will be moderated.</li></ol><p className="text-xs leading-5 text-muted-foreground">This is an independent project and is not affiliated with or endorsed by Brainly.</p></motion.div></div>}</AnimatePresence>
-      <SymbolPanel isOpen={symbolPanelOpen} onClose={handleSetSymbolPanelOpen} clearSearchKey={symbolSearchResetKey} onInsertSymbol={handleInsertSymbol} onShowToast={showToast} />
+      <SymbolPanel
+        isOpen={symbolPanelOpen}
+        onClose={handleSetSymbolPanelOpen}
+        clearSearchKey={symbolSearchResetKey}
+        onInsertSymbol={handleInsertSymbol}
+        onShowToast={showToast}
+      />
     </div>
   );
 }
 
-function InfoCard({ icon, title, tone, children }) {
-  return <section className={`info-card info-card-${tone}`}><div className="mb-2 flex items-center gap-3 font-bold"><span className="info-card-icon">{icon}</span><h2>{title}</h2></div><div className="text-sm leading-6 text-muted-foreground">{children}</div></section>;
-}
-
 function FaqItem({ id, openFaq, setOpenFaq, question, children }) {
   const isOpen = openFaq === id;
-  return <div><button type="button" aria-expanded={isOpen} onClick={() => setOpenFaq(isOpen ? null : id)}>{question} <ChevronDown className={isOpen ? "rotate-180 transition-transform" : "transition-transform"} /></button>{isOpen && <p className="faq-answer">{children}</p>}</div>;
+  return (
+    <div className="faq-item">
+      <button
+        type="button"
+        className="faq-question"
+        aria-expanded={isOpen}
+        aria-controls={`faq-answer-${id}`}
+        onClick={() => setOpenFaq(isOpen ? null : id)}
+      >
+        {question}
+        <ChevronDown className={isOpen ? "is-open" : ""} aria-hidden="true" />
+      </button>
+      {isOpen && <p className="faq-answer" id={`faq-answer-${id}`}>{children}</p>}
+    </div>
+  );
 }
