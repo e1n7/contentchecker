@@ -169,17 +169,18 @@ export default function BanChecker() {
       }
       const boundedText = pastedText.slice(0, 20000);
       setText(boundedText);
-      await handleAnalyze(boundedText);
+      setResult(null);
+      showToast("Text pasted. Click Scan Text when ready.");
     } catch {
       showToast("Clipboard permission unavailable — paste with Ctrl/Cmd + V.");
     }
-  }, [handleAnalyze, showToast]);
+  }, [showToast]);
 
   const handleTrySample = useCallback(() => {
     const sampleText = SAMPLE_TEXT_BY_COUNTRY[selectedCountry] ?? SAMPLE_TEXT_BY_COUNTRY.US;
     setText(sampleText);
-    handleAnalyze(sampleText);
-  }, [handleAnalyze, selectedCountry]);
+    setResult(null);
+  }, [selectedCountry]);
 
   const handleCopyHelpCharacter = useCallback(async (character) => {
     try {
@@ -204,6 +205,7 @@ export default function BanChecker() {
     const start = ta.selectionStart;
     const end = ta.selectionEnd;
     setText((current) => current.slice(0, start) + char + current.slice(end));
+    setResult(null);
     setTimeout(() => {
       ta.focus();
       ta.selectionStart = ta.selectionEnd = start + char.length;
@@ -237,7 +239,10 @@ export default function BanChecker() {
             ref={textareaRef}
             id="inputText"
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => {
+              setText(event.target.value);
+              setResult(null);
+            }}
             maxLength={20000}
             placeholder="Paste or write your question or answer here to check against reference word lists..."
             className="draft-editor"
@@ -251,7 +256,7 @@ export default function BanChecker() {
               <button onClick={handleReset} disabled={!text && !result} className="btn btn-ghost" type="button">
                 <RotateCcw aria-hidden="true" /> Clear
               </button>
-              <button onClick={handleAnalyze} disabled={isAnalyzing || !text.trim()} className="btn btn-primary" type="button">
+              <button onClick={() => handleAnalyze()} disabled={isAnalyzing || !text.trim()} className="btn btn-primary" type="button">
                 {isAnalyzing
                   ? <span className="scan-spinner" aria-hidden="true" />
                   : <Search aria-hidden="true" />}
