@@ -4,7 +4,7 @@ import Script from "next/script";
 
 export const metadata = {
   metadataBase: new URL("https://contentchecker.dpdns.org"),
-  title: "Independent Brainly Ban-Word Checker | Content Checker",
+  title: "Content Checker",
   description:
     "An independent tool that compares draft text with selected reference word lists. Results are informational and do not predict moderation decisions.",
   applicationName: "Content Checker",
@@ -14,7 +14,7 @@ export const metadata = {
   openGraph: {
     type: "website",
     url: "https://contentchecker.dpdns.org",
-    title: "Independent Brainly Ban-Word Checker | Content Checker",
+    title: "Content Checker",
     description:
       "An independent tool that compares draft text with selected reference word lists. Results are informational and do not predict moderation decisions.",
     siteName: "Content Checker",
@@ -30,7 +30,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Independent Brainly Ban-Word Checker | Content Checker",
+    title: "Content Checker",
     description:
       "An independent tool that compares draft text with selected reference word lists. Results are informational and do not predict moderation decisions.",
     images: ["/og-image.png"],
