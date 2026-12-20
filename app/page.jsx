@@ -70,6 +70,12 @@ export default function BanChecker() {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDark);
+    const faviconHref = isDark ? "/favicon-dark.svg" : "/icon.svg";
+    document.querySelectorAll('link[rel~="icon"]').forEach((iconLink) => {
+      iconLink.href = faviconHref;
+      iconLink.type = "image/svg+xml";
+      iconLink.sizes = "any";
+    });
   }, [isDark]);
 
   useEffect(() => {
