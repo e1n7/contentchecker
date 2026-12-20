@@ -103,7 +103,6 @@
 }
 .brand { display: flex; min-width: 0; align-items: center; gap: 10px; }
 .brand-icon { display: block; width: 28px; height: 28px; flex: 0 0 auto; object-fit: contain; }
-.dark .brand-icon { filter: invert(1); }
 .brand-title { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; white-space: nowrap; }
 .topbar-actions { display: flex; align-items: center; gap: 8px; }
 .pill {
