@@ -1,9 +1,9 @@
 import React from "react";
 import Image from "next/image";
-import { HelpCircle, Lightbulb, ShieldCheck } from "lucide-react";
+import { HelpCircle, ShieldCheck } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
-export default function Header({ isDark, onToggleTheme, onOpenHelp, onOpenSymbols }) {
+export default function Header({ isDark, onToggleTheme, onOpenHelp }) {
   return (
     <header className="topbar">
       <div className="brand">
@@ -16,10 +16,6 @@ export default function Header({ isDark, onToggleTheme, onOpenHelp, onOpenSymbol
           <ShieldCheck aria-hidden="true" />
           Independent · Informational only
         </span>
-        <button className="btn" type="button" onClick={onOpenSymbols}>
-          <Lightbulb aria-hidden="true" />
-          <span>Alt Chars</span>
-        </button>
         <button className="btn btn-ghost help-trigger" type="button" onClick={onOpenHelp}>
           <HelpCircle aria-hidden="true" />
           <span>About &amp; FAQ</span>

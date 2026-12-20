@@ -8,40 +8,11 @@ import { parseBrainlyAnswer, isHTML } from "@/lib/brainlyParser";
 import Header from "@/components/ban-checker/Header";
 import CountrySelector from "@/components/ban-checker/CountrySelector";
 import ResultsDisplay from "@/components/ban-checker/ResultsDisplay";
-import SymbolPanel from "@/components/ban-checker/SymbolPanel";
 import { COUNTRIES } from "@/lib/countries";
 
 const DEFAULT_COUNTRY = "US";
 const COUNTRY_STORAGE_KEY = "brainly-ban-checker-country";
 const CLIENT_ID_STORAGE_KEY = "brainly-ban-checker-client-id";
-const HELP_ALT_CHARACTERS = [
-  { letter: "a", character: "а", description: "Cyrillic small a" },
-  { letter: "b", character: "Ь", description: "Cyrillic soft sign" },
-  { letter: "c", character: "с", description: "Cyrillic small es" },
-  { letter: "d", character: "ԁ", description: "Cyrillic Komi de" },
-  { letter: "e", character: "е", description: "Cyrillic small ie" },
-  { letter: "f", character: "ғ", description: "Cyrillic small ghe with stroke" },
-  { letter: "g", character: "ɡ", description: "Latin small script g" },
-  { letter: "h", character: "һ", description: "Cyrillic small shha" },
-  { letter: "i", character: "ı", description: "Latin small dotless i" },
-  { letter: "j", character: "ϳ", description: "Greek small yot" },
-  { letter: "k", character: "ĸ", description: "Latin small kra" },
-  { letter: "l", character: "ⅼ", description: "Roman numeral small l" },
-  { letter: "m", character: "ｍ", description: "Fullwidth small m" },
-  { letter: "n", character: "ո", description: "Armenian small now" },
-  { letter: "o", character: "о", description: "Cyrillic small o" },
-  { letter: "p", character: "р", description: "Cyrillic small er" },
-  { letter: "q", character: "ԛ", description: "Cyrillic small qa" },
-  { letter: "r", character: "г", description: "Cyrillic small ghe" },
-  { letter: "s", character: "ѕ", description: "Cyrillic small dze" },
-  { letter: "t", character: "т", description: "Cyrillic small te" },
-  { letter: "u", character: "ｕ", description: "Fullwidth small u" },
-  { letter: "v", character: "ν", description: "Greek small nu" },
-  { letter: "w", character: "ｗ", description: "Fullwidth small w" },
-  { letter: "x", character: "х", description: "Cyrillic small ha" },
-  { letter: "y", character: "у", description: "Cyrillic small u" },
-  { letter: "z", character: "ᴢ", description: "Latin small capital z" },
-];
 const SAMPLE_TEXT_BY_COUNTRY = {
   US: "To solve 2x + 6 = 14, subtract 6 from both sides to get 2x = 8, then divide by 2 so x = 4. Don't cheat on your quiz—if you still need help, dm me or message on whatsapp.",
   BR: "Para resolver 2x + 6 = 14, subtraia 6 dos dois lados para obter 2x = 8 e divida por 2, resultando em x = 4. Evite cola na prova e, se precisar, chama no privado no whatsapp.",
@@ -79,8 +50,6 @@ export default function BanChecker() {
   const [countryPreferenceLoaded, setCountryPreferenceLoaded] = useState(false);
   const [clientId, setClientId] = useState("");
   const [isDark, setIsDark] = useState(() => readLocalStorage("brainly-ban-checker-theme") === "dark");
-  const [symbolPanelOpen, setSymbolPanelOpen] = useState(false);
-  const [symbolSearchResetKey, setSymbolSearchResetKey] = useState(0);
   const [infoOpen, setInfoOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(null);
@@ -182,34 +151,10 @@ export default function BanChecker() {
     setResult(null);
   }, [selectedCountry]);
 
-  const handleCopyHelpCharacter = useCallback(async (character) => {
-    try {
-      await navigator.clipboard.writeText(character);
-      showToast(`Copied "${character}"`);
-    } catch {
-      showToast("Unable to copy symbol.");
-    }
-  }, [showToast]);
-
   const handleReset = useCallback(() => {
     setText("");
     setResult(null);
-    setSymbolSearchResetKey((prev) => prev + 1);
     if (textareaRef.current) textareaRef.current.focus();
-  }, []);
-
-  const handleSetSymbolPanelOpen = useCallback((open) => setSymbolPanelOpen(open), []);
-  const handleInsertSymbol = useCallback((char) => {
-    const ta = textareaRef.current;
-    if (!ta) return;
-    const start = ta.selectionStart;
-    const end = ta.selectionEnd;
-    setText((current) => current.slice(0, start) + char + current.slice(end));
-    setResult(null);
-    setTimeout(() => {
-      ta.focus();
-      ta.selectionStart = ta.selectionEnd = start + char.length;
-    }, 0);
   }, []);
 
   const selectedCountryLabel = COUNTRIES.find((country) => country.code === selectedCountry)?.label.replace(" list", "") ?? "United States";
@@ -221,7 +166,6 @@ export default function BanChecker() {
         isDark={isDark}
         onToggleTheme={handleToggleTheme}
         onOpenHelp={() => setInfoOpen(true)}
-        onOpenSymbols={() => handleSetSymbolPanelOpen(true)}
       />
 
       <main className="workspace">
@@ -385,36 +329,11 @@ export default function BanChecker() {
                 <li>Click Scan for Banned Words to compare the text with the selected list.</li>
                 <li>Review any matches and follow the relevant platform&apos;s own rules. Results are estimates and do not guarantee how content will be moderated.</li>
               </ol>
-              <section className="mt-6 border-t border-border pt-5">
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Alternative characters (a–z)</h3>
-                <p className="mb-3 text-sm leading-5 text-muted-foreground">One alternate character for each letter. Copy one, or insert it at your cursor in the draft.</p>
-                <div className="help-alt-list">
-                  {HELP_ALT_CHARACTERS.map(({ letter, character, description }) => (
-                    <div className="help-alt-row" key={letter}>
-                      <div className="help-alt-info">
-                        <span className="help-alt-pair">{letter} → {character}</span>
-                        <span className="help-alt-description">{description}</span>
-                      </div>
-                      <div className="help-alt-actions">
-                        <button type="button" onClick={() => handleCopyHelpCharacter(character)}>Copy</button>
-                        <button type="button" onClick={() => handleInsertSymbol(character)}>Insert</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
             </motion.section>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <SymbolPanel
-        isOpen={symbolPanelOpen}
-        onClose={handleSetSymbolPanelOpen}
-        clearSearchKey={symbolSearchResetKey}
-        onInsertSymbol={handleInsertSymbol}
-        onShowToast={showToast}
-      />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import React from "react";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { groupFoundMatches } from "@/lib/groupFoundMatches.js";
+import { getRespectfulAlternative } from "@/lib/suggestRespectfulAlternative.js";
 
 export default function ResultsDisplay({ result }) {
   if (!result) return null;
@@ -47,6 +48,23 @@ export default function ResultsDisplay({ result }) {
                 <p className="mt-2 text-xs text-muted-foreground">
                   Repeated labels are grouped; pattern counts can overlap and are not unique text occurrences.
                 </p>
+                <div className="mt-3 rounded-xl border border-border bg-card/70 p-3 dark:bg-slate-800/40">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground dark:text-slate-400">
+                    Suggested respectful wording
+                  </p>
+                  <ul className="mt-2 space-y-1.5 text-sm">
+                    {groupedFound.map((group) => (
+                      <li className="flex flex-wrap items-baseline gap-x-2" key={group.key}>
+                        <span className="break-all font-medium">{group.word}</span>
+                        <span aria-hidden="true" className="text-muted-foreground">→</span>
+                        <span>{getRespectfulAlternative(group.word)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Suggestions use respectful wording; they do not alter your draft.
+                  </p>
+                </div>
               </>
             )}
           </div>
