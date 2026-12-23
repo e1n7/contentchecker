@@ -2,7 +2,6 @@ import React from "react";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { groupFoundMatches } from "@/lib/groupFoundMatches.js";
-import { getRespectfulAlternative } from "@/lib/suggestRespectfulAlternative.js";
 
 export default function ResultsDisplay({ result }) {
   if (!result) return null;
@@ -28,9 +27,11 @@ export default function ResultsDisplay({ result }) {
             <h3 className={`font-semibold text-sm sm:text-base ${isClean ? "text-emerald-800 dark:text-emerald-300" : "text-red-800 dark:text-red-300"}`}>
               {isClean ? "All Clear!" : `${matchCount} Flagged Pattern${matchCount > 1 ? "s" : ""} Detected`}
             </h3>
-            <p className={`text-xs sm:text-sm mt-1 sm:mt-0.5 ${isClean ? "text-emerald-700/80 dark:text-emerald-400/80" : "text-red-700/80 dark:text-red-400/80"}`}>
-              {isClean ? "Your content doesn't contain any known banned words." : "The following words were found in your content:"}
-            </p>
+            {isClean && (
+              <p className="text-xs sm:text-sm mt-1 sm:mt-0.5 text-emerald-700/80 dark:text-emerald-400/80">
+                Your content doesn't contain any known banned words.
+              </p>
+            )}
             {!isClean && (
               <>
                 <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-3 sm:gap-2">
@@ -44,26 +45,6 @@ export default function ResultsDisplay({ result }) {
                       <span className="ml-1 opacity-75">· {group.patternCount} pattern{group.patternCount === 1 ? "" : "s"}</span>
                     </span>
                   ))}
-                </div>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Repeated labels are grouped; pattern counts can overlap and are not unique text occurrences.
-                </p>
-                <div className="mt-3 rounded-xl border border-border bg-card/70 p-3 dark:bg-slate-800/40">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground dark:text-slate-400">
-                    Suggested respectful wording
-                  </p>
-                  <ul className="mt-2 space-y-1.5 text-sm">
-                    {groupedFound.map((group) => (
-                      <li className="flex flex-wrap items-baseline gap-x-2" key={group.key}>
-                        <span className="break-all font-medium">{group.word}</span>
-                        <span aria-hidden="true" className="text-muted-foreground">→</span>
-                        <span>{getRespectfulAlternative(group.word)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Suggestions use respectful wording; they do not alter your draft.
-                  </p>
                 </div>
               </>
             )}
