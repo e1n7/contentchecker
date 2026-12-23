@@ -1,16 +1,27 @@
-import React from "react";
-import { ShieldCheck, ShieldAlert } from "lucide-react";
+import React, { useState } from "react";
+import { Check, Copy, ShieldCheck, ShieldAlert } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { groupFoundMatches } from "@/lib/groupFoundMatches.js";
 
 export default function ResultsDisplay({ result }) {
+  const [copyStatus, setCopyStatus] = useState("idle");
   if (!result) return null;
 
   const found = Array.isArray(result.found) ? result.found : [];
   const groupedFound = groupFoundMatches(found);
   const isClean = found.length === 0;
   const matchCount = result.matchCount ?? found.length;
-  const occurrenceCount = found.reduce((total, item) => total + (item.count || 0), 0);
+  const alternateText = typeof result.alternateText === "string" ? result.alternateText : "";
+
+  const handleCopyAlternateText = async () => {
+    try {
+      await navigator.clipboard.writeText(alternateText);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+    window.setTimeout(() => setCopyStatus("idle"), 1800);
+  };
 
   return (
     <AnimatePresence mode="wait">
@@ -46,6 +57,19 @@ export default function ResultsDisplay({ result }) {
                     </span>
                   ))}
                 </div>
+                {alternateText && (
+                  <div className="mt-2 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleCopyAlternateText}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-live="polite"
+                    >
+                      {copyStatus === "copied" ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                      {copyStatus === "copied" ? "Copied" : copyStatus === "failed" ? "Copy failed" : "Copy alternate text"}
+                    </button>
+                  </div>
+                )}
               </>
             )}
           </div>
