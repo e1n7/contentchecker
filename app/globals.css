@@ -147,17 +147,20 @@
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   align-items: stretch;
   gap: 20px;
   width: min(1360px, 100%);
-  min-height: calc(100vh - 80px);
+  height: calc(100vh - 80px);
+  min-height: 0;
   margin: 0 auto;
   padding: 24px 0 0;
 }
 .workspace-pane {
   display: flex;
   min-width: 0;
-  min-height: 560px;
+  min-height: 0;
+  height: 100%;
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--border-hairline);
@@ -187,7 +190,7 @@
 .pane-market { padding: 2px 8px; font-size: 10px; letter-spacing: 0; text-transform: none; }
 .draft-editor {
   width: 100%;
-  min-height: 350px;
+  min-height: 0;
   flex: 1;
   padding: 20px;
   border: 0;
@@ -196,7 +199,9 @@
   font-family: var(--font-inter);
   font-size: 14px;
   line-height: 1.7;
-  resize: vertical;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  resize: none;
 }
 .draft-editor::placeholder { color: var(--text-muted); }
 .pane-footer {
@@ -251,6 +256,7 @@ select option { background: #fff; color: #18181b; }
   flex-direction: column;
   gap: 16px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 20px;
 }
 .empty-result {
@@ -358,10 +364,10 @@ select option { background: #fff; color: #18181b; }
 .gooey-wrapper .gooey-description { margin-top: 10px; font-size: 15px; line-height: 1.5; }
 
 @media (max-width: 960px) {
-  .workspace { grid-template-columns: minmax(0, 1fr); padding-top: 16px; }
-  .workspace-pane { min-height: 500px; }
-  .draft-editor { min-height: 280px; }
-  .results-body { min-height: 340px; }
+  .workspace { height: auto; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding-top: 16px; }
+  .workspace-pane { height: min(70vh, 560px); min-height: 400px; }
+  .draft-editor { min-height: 0; }
+  .results-body { min-height: 0; }
 }
 @media (max-width: 640px) {
   .app-shell { padding: 0 14px 18px; }

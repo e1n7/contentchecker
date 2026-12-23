@@ -63,14 +63,6 @@ test("continues to match ordinary plain-text patterns", () => {
   assert.equal((result.highlightedHTML.match(/<mark/g) || []).length, 2);
 });
 
-test("creates copyable alternate text with one changed character per matched word", () => {
-  const result = analyzeText("nigga and ASF", ["nigga", "asf"]);
-  assert.equal(result.alternateText, "niggà and ÀSF");
-
-  const overlapping = analyzeText("niggas", ["nig", "nigg", "nigga", "niggas"]);
-  assert.equal(overlapping.alternateText, "niggàs");
-});
-
 test("escapes user HTML before highlighting", () => {
   const result = analyzeText('<script>alert("x")</script> bad', ["bad"]);
   assert.match(result.highlightedHTML, /&lt;script&gt;/);
@@ -90,7 +82,7 @@ test("deduplicates identical patterns and skips invalid or risky patterns", () =
 });
 
 test("ignores zero-width matches and handles empty input or patterns", () => {
-  assert.deepEqual(analyzeText("   ", ["bad"]), { found: [], highlightedHTML: "", alternateText: null });
-  assert.deepEqual(analyzeText("safe", ["", "  "]), { found: [], highlightedHTML: "safe", alternateText: null });
-  assert.deepEqual(analyzeText("abc", ["^", "$"]), { found: [], highlightedHTML: "abc", alternateText: null });
+  assert.deepEqual(analyzeText("   ", ["bad"]), { found: [], highlightedHTML: "" });
+  assert.deepEqual(analyzeText("safe", ["", "  "]), { found: [], highlightedHTML: "safe" });
+  assert.deepEqual(analyzeText("abc", ["^", "$"]), { found: [], highlightedHTML: "abc" });
 });

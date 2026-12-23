@@ -95,7 +95,6 @@ test("scans using D1 patterns and preserves the analyzer response shape", async 
     found: [{ word: "bad", count: 2 }],
     matchCount: 1,
     highlightedHTML: '<mark class="highlight">bad</mark> <mark class="highlight">BAD</mark> safe',
-    alternateText: "bàd BÀD safe",
   });
 });
 
