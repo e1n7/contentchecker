@@ -1,12 +1,11 @@
 import React, { useState } from "react";
-import { ArrowLeftRight, Check, Copy, ShieldCheck, ShieldAlert } from "lucide-react";
+import { Check, Copy, ShieldCheck, ShieldAlert } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { alternateWord } from "@/lib/alternateWord.js";
 import { groupFoundMatches } from "@/lib/groupFoundMatches.js";
 
 export default function ResultsDisplay({ result }) {
   const [copyStatus, setCopyStatus] = useState(null);
-  const [showAlternateCharacters, setShowAlternateCharacters] = useState(false);
   if (!result) return null;
 
   const found = Array.isArray(result.found) ? result.found : [];
@@ -14,9 +13,6 @@ export default function ResultsDisplay({ result }) {
     ...group,
     alternate: alternateWord(group.word),
   }));
-  const copyableCount = groupedFound.filter(
-    (group) => group.alternate && group.alternate !== group.word,
-  ).length;
   const isClean = found.length === 0;
   const matchCount = result.matchCount ?? found.length;
 
@@ -53,27 +49,10 @@ export default function ResultsDisplay({ result }) {
             )}
             {!isClean && (
               <section className="mt-2 sm:mt-3" aria-label="Flagged patterns">
-                <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                  {copyableCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setShowAlternateCharacters((shown) => !shown)}
-                      aria-pressed={showAlternateCharacters}
-                      aria-label={showAlternateCharacters ? "Show original flagged patterns" : "Show alternate characters"}
-                      title={showAlternateCharacters ? "Show original flagged patterns" : "Show alternate characters"}
-                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-card px-2 text-[11px] font-medium text-muted-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{showAlternateCharacters ? "Original" : "Alternates"}</span>
-                      <span className="text-[10px] opacity-75">{copyableCount}</span>
-                    </button>
-                  )}
-                </div>
                 <div className="flex flex-wrap gap-1.5 sm:gap-2" role="list" aria-label="Matched patterns">
                   {groupedFound.map((group) => {
                     const hasAlternate = group.alternate && group.alternate !== group.word;
                     const currentStatus = copyStatus?.key === group.key ? copyStatus.state : "idle";
-                    const displayedWord = showAlternateCharacters && hasAlternate ? group.alternate : group.word;
 
                     return (
                       <span
@@ -82,7 +61,7 @@ export default function ResultsDisplay({ result }) {
                         title={`${group.patternCount} matching pattern${group.patternCount === 1 ? "" : "s"}; patterns may overlap on the same text.`}
                         className="inline-flex max-w-full items-center gap-1 rounded-lg border border-red-200 bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:border-red-800/60 dark:bg-red-900/50 dark:text-red-300 sm:px-3 sm:py-1 sm:text-sm"
                       >
-                        <span className="min-w-0 break-all">{displayedWord}</span>
+                        <span className="min-w-0 break-all">{group.word}</span>
                         <span className="shrink-0 opacity-75">· {group.patternCount} pattern{group.patternCount === 1 ? "" : "s"}</span>
                         {hasAlternate && (
                           <button

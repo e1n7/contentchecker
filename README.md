@@ -6,7 +6,7 @@ An independent Next.js app for comparing draft text with selected regional refer
 
 The browser sends text to the same-origin `/api/analyze-content` route. The route runs in a Cloudflare Worker through the OpenNext adapter and reads enabled patterns from the private D1 `ban_words` table. The full reference list stays on the server. The API returns matched terms, counts, and an escaped highlighted preview for display in the browser.
 
-Matching is case-insensitive substring matching, so a rule can match inside a longer word and produce false positives. The results area can switch between detected terms and one-character alternate forms. Each alternate has its own copy control; this does not change the submitted draft or determine how another platform will moderate it.
+Matching is case-insensitive substring matching, so a rule can match inside a longer word and produce false positives. Flagged chips always show the detected term. Each chip's copy button copies only its one-character alternate form; this does not change the submitted draft or determine how another platform will moderate it.
 
 Submitted text is analyzed in memory and is not written to an application content table. Avoid entering passwords or other sensitive personal information. D1 stores rate-limit buckets and short-lived analysis slots.
 
