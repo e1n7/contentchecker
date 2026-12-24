@@ -17,6 +17,9 @@ export default function ResultsDisplay({ result }) {
   const copyableCount = groupedFound.filter(
     (group) => group.alternate && group.alternate !== group.word,
   ).length;
+  const visibleGroups = showAlternateCharacters
+    ? groupedFound.filter((group) => group.alternate && group.alternate !== group.word)
+    : groupedFound;
   const isClean = found.length === 0;
   const matchCount = result.matchCount ?? found.length;
 
@@ -38,14 +41,29 @@ export default function ResultsDisplay({ result }) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -12 }}
         transition={{ duration: 0.3 }}
-        className="min-w-0"
+        className="flex min-h-full min-w-0 flex-col"
       >
         <div className={`rounded-2xl p-3 sm:p-5 flex items-start gap-2 sm:gap-3 mb-4 sm:mb-5 border ${isClean ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60" : "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60"}`}>
           {isClean ? <ShieldCheck className="w-5 sm:w-6 h-5 sm:h-6 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" /> : <ShieldAlert className="w-5 sm:w-6 h-5 sm:h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />}
           <div className="flex-1 min-w-0">
-            <h3 className={`font-semibold text-sm sm:text-base ${isClean ? "text-emerald-800 dark:text-emerald-300" : "text-red-800 dark:text-red-300"}`}>
-              {isClean ? "All Clear!" : `${matchCount} Flagged Pattern${matchCount > 1 ? "s" : ""} Detected`}
-            </h3>
+            <div className="flex w-full items-start justify-between gap-2">
+              <h3 className={`font-semibold text-sm sm:text-base ${isClean ? "text-emerald-800 dark:text-emerald-300" : "text-red-800 dark:text-red-300"}`}>
+                {isClean ? "All Clear!" : `${matchCount} Flagged Pattern${matchCount > 1 ? "s" : ""} Detected`}
+              </h3>
+              {!isClean && copyableCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAlternateCharacters((shown) => !shown)}
+                  aria-pressed={showAlternateCharacters}
+                  aria-label={showAlternateCharacters ? "Show detected patterns" : "Show alternate forms"}
+                  title={showAlternateCharacters ? "Show detected patterns" : "Show alternate forms"}
+                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-border bg-card px-2 text-[11px] font-medium text-muted-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{showAlternateCharacters ? "Original" : "Alternates"}</span>
+                </button>
+              )}
+            </div>
             {isClean && (
               <p className="text-xs sm:text-sm mt-1 sm:mt-0.5 text-emerald-700/80 dark:text-emerald-400/80">
                 No patterns from the selected reference list were found.
@@ -53,23 +71,8 @@ export default function ResultsDisplay({ result }) {
             )}
             {!isClean && (
               <section className="mt-2 sm:mt-3" aria-label="Flagged patterns">
-                {copyableCount > 0 && (
-                  <div className="mb-1.5 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => setShowAlternateCharacters((shown) => !shown)}
-                      aria-pressed={showAlternateCharacters}
-                      aria-label={showAlternateCharacters ? "Show detected patterns" : "Show alternate forms"}
-                      title={showAlternateCharacters ? "Show detected patterns" : "Show alternate forms"}
-                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-card px-2 text-[11px] font-medium text-muted-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{showAlternateCharacters ? "Original" : "Alternates"}</span>
-                    </button>
-                  </div>
-                )}
-                <div className="flex flex-wrap gap-1.5 sm:gap-2" role="list" aria-label="Matched patterns">
-                  {groupedFound.map((group) => {
+                <div className="flex flex-wrap gap-1.5 sm:gap-2" role="list" aria-label={showAlternateCharacters ? "Alternate forms" : "Matched patterns"}>
+                  {visibleGroups.map((group) => {
                     const hasAlternate = group.alternate && group.alternate !== group.word;
                     const currentStatus = copyStatus?.key === group.key ? copyStatus.state : "idle";
                     const displayedWord = showAlternateCharacters && hasAlternate ? group.alternate : group.word;
@@ -78,12 +81,14 @@ export default function ResultsDisplay({ result }) {
                       <span
                         key={group.key}
                         role="listitem"
-                        title={`${group.patternCount} matching pattern${group.patternCount === 1 ? "" : "s"}; patterns may overlap on the same text.`}
+                        title={showAlternateCharacters ? `Alternate form of ${group.word}` : `${group.patternCount} matching pattern${group.patternCount === 1 ? "" : "s"}; patterns may overlap on the same text.`}
                         className="inline-flex max-w-full items-center gap-1 rounded-lg border border-red-200 bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:border-red-800/60 dark:bg-red-900/50 dark:text-red-300 sm:px-3 sm:py-1 sm:text-sm"
                       >
                         <span className="min-w-0 break-all">{displayedWord}</span>
-                        <span className="shrink-0 opacity-75">· {group.patternCount} pattern{group.patternCount === 1 ? "" : "s"}</span>
-                        {hasAlternate && (
+                        {!showAlternateCharacters && (
+                          <span className="shrink-0 opacity-75">· {group.patternCount} pattern{group.patternCount === 1 ? "" : "s"}</span>
+                        )}
+                        {showAlternateCharacters && hasAlternate && (
                           <button
                             type="button"
                             onClick={() => handleCopyAlternate(group)}
@@ -107,7 +112,7 @@ export default function ResultsDisplay({ result }) {
         </div>
 
         {!isClean && (
-          <div className="mb-2 sm:mb-3">
+          <div className="mb-2 mt-auto w-full sm:mb-3">
             <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground dark:text-slate-400 mb-2">Preview</label>
             <div
               className="max-h-64 overflow-auto overscroll-contain p-3 sm:max-h-80 sm:p-5 bg-card dark:bg-slate-800/50 border-2 border-border dark:border-slate-700 rounded-2xl min-h-[80px] sm:min-h-[100px] text-xs sm:text-[0.95rem] leading-relaxed whitespace-pre-wrap break-words font-inter"
