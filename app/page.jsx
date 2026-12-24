@@ -72,7 +72,8 @@ export default function BanChecker() {
     document.documentElement.classList.toggle("dark", isDark);
     const faviconHref = isDark ? "/favicon-dark.svg" : "/icon.svg";
     document.querySelectorAll('link[rel~="icon"]').forEach((iconLink) => {
-      iconLink.href = faviconHref;
+      iconLink.href = `${faviconHref}?v=content-checker-2026-12-24-1`;
+      iconLink.removeAttribute("media");
       iconLink.type = "image/svg+xml";
       iconLink.sizes = "any";
     });
@@ -194,7 +195,7 @@ export default function BanChecker() {
               setResult(null);
             }}
             maxLength={20000}
-            placeholder="Paste or write your question or answer here to check against reference word lists..."
+            placeholder="Enter or paste text to check against the selected reference list..."
             className="draft-editor"
           />
           <div className="pane-footer">
@@ -233,12 +234,12 @@ export default function BanChecker() {
               <div className="empty-result">
                 <div className="empty-icon" aria-hidden="true"><Search /></div>
                 <h2>Ready to inspect</h2>
-                <p>Paste text on the left and click <strong>Scan Text</strong> to check for banned words.</p>
+                <p>Enter or paste text on the left and click <strong>Scan Text</strong> to compare it with the selected reference list.</p>
                 <div className="scope-grid">
-                  <div className="scope-item"><span className="scope-dot" style={{ background: "#ef4444" }} />Banned &amp; restricted</div>
-                  <div className="scope-item"><span className="scope-dot" style={{ background: "#f59e0b" }} />Potential warnings</div>
-                  <div className="scope-item"><span className="scope-dot" style={{ background: "#6366f1" }} />Matched patterns</div>
-                  <div className="scope-item"><span className="scope-dot" style={{ background: "#10b981" }} />Market-specific list</div>
+                  <div className="scope-item"><span className="scope-dot" style={{ background: "#ef4444" }} />Reference-list patterns</div>
+                  <div className="scope-item"><span className="scope-dot" style={{ background: "#f59e0b" }} />Case-insensitive matching</div>
+                  <div className="scope-item"><span className="scope-dot" style={{ background: "#6366f1" }} />Highlighted matches</div>
+                  <div className="scope-item"><span className="scope-dot" style={{ background: "#10b981" }} />Informational results</div>
                 </div>
               </div>
             )}
@@ -277,23 +278,21 @@ export default function BanChecker() {
                 <section className="drawer-section">
                   <h3>Independent tool &amp; privacy</h3>
                   <ul>
-                    <li>This independent checker compares pasted text against reference lists for the United States, Brazil, Romania, and the Philippines. Results are estimates, not official moderation decisions.</li>
-                    <li>Your text is sent for analysis and is not saved in the database. Avoid entering passwords or sensitive personal information.</li>
+                    <li>This independent checker compares text you enter or paste against reference lists for the United States, Brazil, Romania, and the Philippines. Results are estimates, not official moderation decisions.</li>
+                    <li>Your text is sent for analysis and is not saved in the application content database. Avoid entering passwords or sensitive personal information.</li>
                   </ul>
                 </section>
                 <section className="drawer-section">
                   <h3>What we check</h3>
                   <ul>
-                    <li><CheckCircle2 aria-hidden="true" /> Banned and restricted words</li>
-                    <li><CheckCircle2 aria-hidden="true" /> Inappropriate language and hate speech</li>
-                    <li><CheckCircle2 aria-hidden="true" /> Spam and harmful content</li>
+                    <li><CheckCircle2 aria-hidden="true" /> Patterns in the selected regional reference list</li>
                   </ul>
                 </section>
                 <section className="drawer-section">
                   <h3>Frequently asked questions</h3>
                   <div className="faq-list">
-                    <FaqItem id="markets" openFaq={openFaq} setOpenFaq={setOpenFaq} question="Why do reference lists vary by market?">Language nuances, regional guidelines, and common spam patterns differ across the United States, Brazil, Romania, and the Philippines.</FaqItem>
-                    <FaqItem id="safe" openFaq={openFaq} setOpenFaq={setOpenFaq} question="Is my text data safe here?">Your text is sent for analysis and is not saved in the database. The private reference list stays on the server.</FaqItem>
+                    <FaqItem id="markets" openFaq={openFaq} setOpenFaq={setOpenFaq} question="Why do reference lists vary by market?">Language and moderation guidance can vary across the United States, Brazil, Romania, and the Philippines.</FaqItem>
+                    <FaqItem id="safe" openFaq={openFaq} setOpenFaq={setOpenFaq} question="Is my text data safe here?">Your text is sent for analysis and is not saved in the application content database. The full private reference list stays on the server.</FaqItem>
                     <FaqItem id="flagged" openFaq={openFaq} setOpenFaq={setOpenFaq} question="What should I do if content is flagged?">Review the highlighted content in context and follow the relevant platform’s own rules. The results are informational only.</FaqItem>
                   </div>
                 </section>
@@ -331,8 +330,8 @@ export default function BanChecker() {
               <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">How to use the checker</h3>
               <ol className="list-decimal space-y-3 pl-5 text-sm leading-6 text-muted-foreground">
                 <li>Choose one of the available country reference lists: United States, Brazil, Romania, or Philippines.</li>
-                <li>Paste draft text you want to check. Do not enter passwords or sensitive personal information.</li>
-                <li>Click Scan for Banned Words to compare the text with the selected list.</li>
+                <li>Enter or paste draft text you want to check. Do not enter passwords or sensitive personal information.</li>
+                <li>Click Scan Text to compare the text with the selected list.</li>
                 <li>Review any matches and follow the relevant platform&apos;s own rules. Results are estimates and do not guarantee how content will be moderated.</li>
               </ol>
             </motion.section>

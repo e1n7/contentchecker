@@ -8,7 +8,7 @@ export default function Header({ isDark, onToggleTheme, onOpenHelp }) {
     <header className="topbar">
       <div className="brand">
         <Image
-          src={isDark ? "/favicon-dark.svg?v=4d6aff5" : "/icon.svg?v=4d6aff5"}
+          src={isDark ? "/favicon-dark.svg?v=content-checker-2026-12-24-1" : "/icon.svg?v=content-checker-2026-12-24-1"}
           alt="Content Checker logo"
           width={28}
           height={28}

@@ -1,27 +1,31 @@
 import React, { useState } from "react";
-import { Check, Copy, ShieldCheck, ShieldAlert } from "lucide-react";
+import { ArrowLeftRight, Check, Copy, ShieldCheck, ShieldAlert } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { alternateWord } from "@/lib/alternateWord.js";
 import { groupFoundMatches } from "@/lib/groupFoundMatches.js";
 
 export default function ResultsDisplay({ result }) {
   const [copyStatus, setCopyStatus] = useState(null);
+  const [showAlternateCharacters, setShowAlternateCharacters] = useState(false);
   if (!result) return null;
 
   const found = Array.isArray(result.found) ? result.found : [];
-  const groupedFound = groupFoundMatches(found);
-  const copyableFound = groupedFound
-    .map((group) => ({ ...group, alternate: alternateWord(group.word) }))
-    .filter((group) => group.alternate && group.alternate !== group.word);
+  const groupedFound = groupFoundMatches(found).map((group) => ({
+    ...group,
+    alternate: alternateWord(group.word),
+  }));
+  const copyableCount = groupedFound.filter(
+    (group) => group.alternate && group.alternate !== group.word,
+  ).length;
   const isClean = found.length === 0;
   const matchCount = result.matchCount ?? found.length;
 
   const handleCopyAlternate = async (group) => {
     try {
       await navigator.clipboard.writeText(group.alternate);
-      setCopyStatus({ key: group.key, state: "copied" });
+      setCopyStatus({ key: group.key, state: "copied", alternate: group.alternate });
     } catch {
-      setCopyStatus({ key: group.key, state: "failed" });
+      setCopyStatus({ key: group.key, state: "failed", alternate: group.alternate });
     }
     window.setTimeout(() => setCopyStatus(null), 1800);
   };
@@ -44,54 +48,61 @@ export default function ResultsDisplay({ result }) {
             </h3>
             {isClean && (
               <p className="text-xs sm:text-sm mt-1 sm:mt-0.5 text-emerald-700/80 dark:text-emerald-400/80">
-                Your content doesn't contain any known banned words.
+                No patterns from the selected reference list were found.
               </p>
             )}
             {!isClean && (
-              <>
-                <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-3 sm:gap-2">
-                  {groupedFound.map((group) => (
-                    <span
-                      key={group.key}
-                      title={`${group.patternCount} matching pattern${group.patternCount === 1 ? "" : "s"}; patterns may overlap on the same text.`}
-                      className="inline-flex break-all rounded-lg border border-red-200 bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:border-red-800/60 dark:bg-red-900/50 dark:text-red-300 sm:px-3 sm:py-1 sm:text-sm"
+              <section className="mt-2 sm:mt-3" aria-label="Flagged patterns">
+                <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                  {copyableCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAlternateCharacters((shown) => !shown)}
+                      aria-pressed={showAlternateCharacters}
+                      aria-label={showAlternateCharacters ? "Show original flagged patterns" : "Show alternate characters"}
+                      title={showAlternateCharacters ? "Show original flagged patterns" : "Show alternate characters"}
+                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-card px-2 text-[11px] font-medium text-muted-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      {group.word}
-                      <span className="ml-1 opacity-75">· {group.patternCount} pattern{group.patternCount === 1 ? "" : "s"}</span>
-                    </span>
-                  ))}
+                      <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{showAlternateCharacters ? "Original" : "Alternates"}</span>
+                      <span className="text-[10px] opacity-75">{copyableCount}</span>
+                    </button>
+                  )}
                 </div>
-                {copyableFound.length > 0 && (
-                  <section className="mt-3 rounded-xl border border-border bg-card/70 p-2" aria-label="Copy alternate characters">
-                    <h4 className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      Copy alternate word
-                    </h4>
-                    <div className="max-h-28 space-y-1 overflow-y-auto overscroll-contain pr-1">
-                      {copyableFound.map((group) => {
-                        const currentStatus = copyStatus?.key === group.key ? copyStatus.state : "idle";
-                        return (
-                          <div key={group.key} className="flex min-w-0 items-center justify-between gap-2 rounded-md bg-muted/50 px-2 py-1">
-                            <span className="min-w-0 break-all text-xs text-muted-foreground">
-                              <span>{group.word}</span>
-                              <span className="px-1" aria-hidden="true">→</span>
-                              <span className="font-medium text-foreground">{group.alternate}</span>
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleCopyAlternate(group)}
-                              className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                              aria-label={currentStatus === "copied" ? `Copied ${group.alternate}` : currentStatus === "failed" ? `Copy failed for ${group.alternate}` : `Copy alternate for ${group.word}`}
-                              title={currentStatus === "copied" ? "Copied" : currentStatus === "failed" ? "Copy failed" : "Copy alternate word"}
-                            >
-                              {currentStatus === "copied" ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
-              </>
+                <div className="flex flex-wrap gap-1.5 sm:gap-2" role="list" aria-label="Matched patterns">
+                  {groupedFound.map((group) => {
+                    const hasAlternate = group.alternate && group.alternate !== group.word;
+                    const currentStatus = copyStatus?.key === group.key ? copyStatus.state : "idle";
+                    const displayedWord = showAlternateCharacters && hasAlternate ? group.alternate : group.word;
+
+                    return (
+                      <span
+                        key={group.key}
+                        role="listitem"
+                        title={`${group.patternCount} matching pattern${group.patternCount === 1 ? "" : "s"}; patterns may overlap on the same text.`}
+                        className="inline-flex max-w-full items-center gap-1 rounded-lg border border-red-200 bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:border-red-800/60 dark:bg-red-900/50 dark:text-red-300 sm:px-3 sm:py-1 sm:text-sm"
+                      >
+                        <span className="min-w-0 break-all">{displayedWord}</span>
+                        <span className="shrink-0 opacity-75">· {group.patternCount} pattern{group.patternCount === 1 ? "" : "s"}</span>
+                        {hasAlternate && (
+                          <button
+                            type="button"
+                            onClick={() => handleCopyAlternate(group)}
+                            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-red-700 transition hover:bg-red-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-red-200 dark:hover:bg-red-800/70"
+                            aria-label={currentStatus === "copied" ? `Copied ${group.alternate}` : currentStatus === "failed" ? `Copy failed for ${group.alternate}` : `Copy alternate for ${group.word}`}
+                            title={currentStatus === "copied" ? "Copied" : currentStatus === "failed" ? "Copy failed" : "Copy alternate character"}
+                          >
+                            {currentStatus === "copied" ? <Check className="h-3 w-3" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
+                          </button>
+                        )}
+                      </span>
+                    );
+                  })}
+                </div>
+                <span className="sr-only" role="status" aria-live="polite">
+                  {copyStatus?.state === "copied" ? `Alternate ${copyStatus.alternate} copied.` : copyStatus?.state === "failed" ? `Copy failed for ${copyStatus.alternate}.` : ""}
+                </span>
+              </section>
             )}
           </div>
         </div>

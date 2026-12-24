@@ -1,14 +1,14 @@
 # Content Checker
 
-An independent Next.js app for comparing draft text with selected regional reference lists. It is not affiliated with or endorsed by Brainly, and results are informational rather than moderation decisions.
+An independent Next.js app for comparing draft text with selected regional reference lists. It is not affiliated with or endorsed by Brainly. Results are informational and do not predict moderation decisions.
 
 ## How it works
 
-The browser sends text to the same-origin `/api/analyze-content` route. The route runs in a Cloudflare Worker through the OpenNext adapter, reads enabled patterns from the private D1 `ban_words` table, and returns matches, occurrence counts, and an escaped highlighted preview. The word list is never sent to the browser or stored in this repository.
+The browser sends text to the same-origin `/api/analyze-content` route. The route runs in a Cloudflare Worker through the OpenNext adapter and reads enabled patterns from the private D1 `ban_words` table. The full reference list stays on the server. The API returns matched terms, counts, and an escaped highlighted preview for display in the browser.
 
-Matching is case-insensitive substring matching, so a rule can match inside a longer word and produce false positives. Submitted text is analyzed in memory and is not written to an application content table. Avoid entering passwords or other sensitive personal information.
+Matching is case-insensitive substring matching, so a rule can match inside a longer word and produce false positives. The results area can switch between detected terms and one-character alternate forms. Each alternate has its own copy control; this does not change the submitted draft or determine how another platform will moderate it.
 
-D1 also stores rate-limit buckets and short-lived analysis slots. The Wrangler `DB` binding points to the existing `contentchecker-d1-migrated` database. Do not replace that database or its data as part of a code deployment.
+Submitted text is analyzed in memory and is not written to an application content table. Avoid entering passwords or other sensitive personal information. D1 stores rate-limit buckets and short-lived analysis slots.
 
 ## Supported reference lists
 
@@ -30,22 +30,42 @@ Open <http://localhost:3000>. `next.config.mjs` initializes the OpenNext Cloudfl
 npx wrangler d1 migrations apply contentchecker-d1-migrated --local
 ```
 
-Do not add `--remote` unless you are intentionally changing the existing Cloudflare database.
-
-To build and run the app locally in the Workers runtime, use `npm run preview`. To deploy manually with Cloudflare credentials, use `npm run deploy`; it builds with OpenNext and deploys the generated Worker.
+Do not add `--remote` unless you are intentionally changing a Cloudflare database.
 
 ## Cloudflare deployment
 
-The app runs on Cloudflare Workers through `@opennextjs/cloudflare`. `wrangler.jsonc` targets the `contentchecker` Worker, uses `.open-next/worker.js` and `.open-next/assets`, enables `nodejs_compat`, and binds D1 as `DB` to `contentchecker-d1-migrated` (`743f8aab-6802-4a4c-bf29-fcb29f2d8dd0`). The D1 schema is in `migrations/0001_init.sql`; private word-list data is not included in Git and is not imported by a deployment.
+The production config, `wrangler.jsonc`, targets the `contentchecker` Worker and binds `DB` to `contentchecker-d1-migrated` (`743f8aab-6802-4a4c-bf29-fcb29f2d8dd0`). The schema is in `migrations/0001_init.sql`. Private word-list data is not included in Git and is not imported by a deployment.
 
-For Cloudflare Workers Builds, configure the repository root as `/`, the production branch as `main`, the build command as `npx @opennextjs/cloudflare build`, and the deploy command as `npx @opennextjs/cloudflare deploy`. OpenNext's adapter commands build the Worker and deploy it to Cloudflare. A production deployment updates Worker code but does not recreate or seed the D1 database.
+The unqualified Cloudflare build, preview, and deploy scripts use the production config:
 
-Worker Previews require a `previews` block in Wrangler configuration. Because this app reads data from D1, configure a separate preview/test D1 database before enabling Preview builds; do not point previews at the production word list or rate-limit tables. Until that is set up, keep Preview builds disabled.
+```bash
+npm run cf:build
+npm run preview
+npm run deploy
+```
+
+`npm run deploy` deploys to the production Worker. Do not use it for staging.
+
+The staging config, `wrangler.staging.jsonc`, targets the separate `contentchecker-staging` Worker and `contentchecker-staging-d1` database (`ae473747-4421-4de1-b130-4a27be28172d`). Use these commands for staging:
+
+```bash
+npm run cf:build:staging
+npm run preview:staging
+npm run deploy:staging
+```
+
+Staging is a review environment. Its rendered page metadata sets `noindex` for `workers.dev` and local preview hosts. Production keeps the canonical URL at `https://contentchecker.dpdns.org`. The public `robots.txt` and `sitemap.xml` describe the production domain.
+
+Cloudflare Workers Builds should use the intended branch and matching Wrangler config for each Worker. Keep Preview builds disabled until a separate preview/test D1 database is configured; do not point previews at the production word list or rate-limit tables.
+
+## Icons and branding
+
+The public icon assets are `public/icon.svg` for light mode, `public/favicon-dark.svg` for dark mode, `public/favicon.ico` for the legacy browser icon, and `public/apple-icon.png` for Apple touch icons. `app/layout.jsx` declares these explicitly with a versioned URL so browsers can request a fresh favicon. The theme effect switches the page icon to match the app theme. Keep icon paths in metadata and the header in sync when changing the brand art.
 
 ## Checks
 
 ```bash
 npm test
 npm run lint
-npm run cf:build
+npm run cf:build:staging
 ```
