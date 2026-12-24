@@ -41,7 +41,7 @@ export default function ResultsDisplay({ result }) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -12 }}
         transition={{ duration: 0.3 }}
-        className="flex min-h-full min-w-0 flex-col"
+        className="flex h-full min-h-0 min-w-0 flex-col"
       >
         <div className={`rounded-2xl p-3 sm:p-5 flex items-start gap-2 sm:gap-3 mb-4 sm:mb-5 border ${isClean ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60" : "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60"}`}>
           {isClean ? <ShieldCheck className="w-5 sm:w-6 h-5 sm:h-6 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" /> : <ShieldAlert className="w-5 sm:w-6 h-5 sm:h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />}
@@ -112,10 +112,10 @@ export default function ResultsDisplay({ result }) {
         </div>
 
         {!isClean && (
-          <div className="mb-2 mt-auto w-full sm:mb-3">
+          <div className="mb-2 flex min-h-0 w-full flex-1 flex-col sm:mb-3">
             <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground dark:text-slate-400 mb-2">Preview</label>
             <div
-              className="max-h-64 overflow-auto overscroll-contain p-3 sm:max-h-80 sm:p-5 bg-card dark:bg-slate-800/50 border-2 border-border dark:border-slate-700 rounded-2xl min-h-[80px] sm:min-h-[100px] text-xs sm:text-[0.95rem] leading-relaxed whitespace-pre-wrap break-words font-inter"
+              className="min-h-[80px] flex-1 overflow-auto overscroll-contain p-3 sm:min-h-[100px] sm:p-5 bg-card dark:bg-slate-800/50 border-2 border-border dark:border-slate-700 rounded-2xl text-xs sm:text-[0.95rem] leading-relaxed whitespace-pre-wrap break-words font-inter"
               dangerouslySetInnerHTML={{ __html: result.highlightedHTML || "" }}
             />
           </div>
