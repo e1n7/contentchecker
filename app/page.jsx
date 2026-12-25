@@ -285,7 +285,9 @@ export default function BanChecker() {
                 <section className="drawer-section">
                   <h3>What we check</h3>
                   <ul>
-                    <li><CheckCircle2 aria-hidden="true" /> Patterns in the selected regional reference list</li>
+                    <li><CheckCircle2 aria-hidden="true" /> Banned and restricted words</li>
+                    <li><CheckCircle2 aria-hidden="true" /> Inappropriate language and hate speech</li>
+                    <li><CheckCircle2 aria-hidden="true" /> Spam and harmful content</li>
                   </ul>
                 </section>
                 <section className="drawer-section">
@@ -293,7 +295,7 @@ export default function BanChecker() {
                   <div className="faq-list">
                     <FaqItem id="markets" openFaq={openFaq} setOpenFaq={setOpenFaq} question="Why do reference lists vary by market?">Language and moderation guidance can vary across the United States, Brazil, Romania, and the Philippines.</FaqItem>
                     <FaqItem id="safe" openFaq={openFaq} setOpenFaq={setOpenFaq} question="Is my text data safe here?">Your text is sent for analysis and is not saved in the application content database. The full private reference list stays on the server.</FaqItem>
-                    <FaqItem id="flagged" openFaq={openFaq} setOpenFaq={setOpenFaq} question="What should I do if content is flagged?">Review the highlighted content in context and follow the relevant platform’s own rules. The results are informational only.</FaqItem>
+                    <FaqItem id="flagged" openFaq={openFaq} setOpenFaq={setOpenFaq} question="What should I do if content is flagged?">Review each highlighted match in context and follow the relevant platform’s own rules. Select Alternates to view one suggested alternate-character form for each detected word, then use its copy icon to copy that alternate individually. Alternates do not replace your draft automatically, and using them does not guarantee that content complies with or avoids a platform’s moderation. Results are informational only.</FaqItem>
                   </div>
                 </section>
               </div>
