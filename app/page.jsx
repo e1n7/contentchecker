@@ -110,7 +110,6 @@ export default function BanChecker() {
 
   const handleAnalyze = useCallback(async (textToAnalyze = text) => {
     if (!textToAnalyze.trim()) {
-      gooeyToast.warning("Please enter content first.", { showTimestamp: false });
       return;
     }
     setIsAnalyzing(true);
