@@ -22,6 +22,7 @@ export default function ResultsDisplay({ result }) {
     : groupedFound;
   const isClean = found.length === 0;
   const matchCount = result.matchCount ?? found.length;
+  const usesPositiveTone = isClean || showAlternateCharacters;
 
   const handleCopyAlternate = async (group) => {
     try {
@@ -43,12 +44,12 @@ export default function ResultsDisplay({ result }) {
         transition={{ duration: 0.3 }}
         className="flex h-full min-h-0 min-w-0 flex-col"
       >
-        <div className={`rounded-2xl p-3 sm:p-5 flex items-start gap-2 sm:gap-3 mb-4 sm:mb-5 border ${isClean ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60" : "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60"}`}>
-          {isClean ? <ShieldCheck className="w-5 sm:w-6 h-5 sm:h-6 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" /> : <ShieldAlert className="w-5 sm:w-6 h-5 sm:h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />}
+        <div className={`rounded-2xl p-3 sm:p-5 flex items-start gap-2 sm:gap-3 mb-4 sm:mb-5 border ${usesPositiveTone ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60" : "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60"}`}>
+          {usesPositiveTone ? <ShieldCheck className="w-5 sm:w-6 h-5 sm:h-6 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" /> : <ShieldAlert className="w-5 sm:w-6 h-5 sm:h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />}
           <div className="flex-1 min-w-0">
             <div className="flex w-full items-start justify-between gap-2">
-              <h3 className={`font-semibold text-sm sm:text-base ${isClean ? "text-emerald-800 dark:text-emerald-300" : "text-red-800 dark:text-red-300"}`}>
-                {isClean ? "All Clear!" : `${matchCount} Flagged Pattern${matchCount > 1 ? "s" : ""} Detected`}
+              <h3 className={`font-semibold text-sm sm:text-base ${usesPositiveTone ? "text-emerald-800 dark:text-emerald-300" : "text-red-800 dark:text-red-300"}`}>
+                {isClean ? "All Clear!" : showAlternateCharacters ? "Alternate Characters" : `${matchCount} Flagged Pattern${matchCount > 1 ? "s" : ""} Detected`}
               </h3>
               {!isClean && copyableCount > 0 && (
                 <button
@@ -70,7 +71,7 @@ export default function ResultsDisplay({ result }) {
               </p>
             )}
             {!isClean && (
-              <section className="mt-2 sm:mt-3" aria-label="Flagged patterns">
+              <section className="mt-2 sm:mt-3" aria-label={showAlternateCharacters ? "Alternate characters" : "Flagged patterns"}>
                 <div className="flex flex-wrap gap-1.5 sm:gap-2" role="list" aria-label={showAlternateCharacters ? "Alternate forms" : "Matched patterns"}>
                   {visibleGroups.map((group) => {
                     const hasAlternate = group.alternate && group.alternate !== group.word;
@@ -82,7 +83,7 @@ export default function ResultsDisplay({ result }) {
                         key={group.key}
                         role="listitem"
                         title={showAlternateCharacters ? `Alternate form of ${group.word}` : `${group.patternCount} matching pattern${group.patternCount === 1 ? "" : "s"}; patterns may overlap on the same text.`}
-                        className="inline-flex max-w-full items-center gap-1 rounded-lg border border-red-200 bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:border-red-800/60 dark:bg-red-900/50 dark:text-red-300 sm:px-3 sm:py-1 sm:text-sm"
+                        className={`inline-flex max-w-full items-center gap-1 rounded-lg border px-2 py-0.5 text-xs font-medium sm:px-3 sm:py-1 sm:text-sm ${showAlternateCharacters ? "border-emerald-200 bg-emerald-100 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-900/50 dark:text-emerald-300" : "border-red-200 bg-red-100 text-red-700 dark:border-red-800/60 dark:bg-red-900/50 dark:text-red-300"}`}
                       >
                         <span className="min-w-0 break-all">{displayedWord}</span>
                         {!showAlternateCharacters && (
@@ -92,7 +93,7 @@ export default function ResultsDisplay({ result }) {
                           <button
                             type="button"
                             onClick={() => handleCopyAlternate(group)}
-                            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-red-700 transition hover:bg-red-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-red-200 dark:hover:bg-red-800/70"
+                            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-emerald-700 transition hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-emerald-200 dark:hover:bg-emerald-800/70"
                             aria-label={currentStatus === "copied" ? `Copied ${group.alternate}` : currentStatus === "failed" ? `Copy failed for ${group.alternate}` : `Copy alternate for ${group.word}`}
                             title={currentStatus === "copied" ? "Copied" : currentStatus === "failed" ? "Copy failed" : "Copy alternate character"}
                           >
