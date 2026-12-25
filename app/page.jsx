@@ -146,7 +146,6 @@ export default function BanChecker() {
       const boundedText = pastedText.slice(0, 20000);
       setText(boundedText);
       setResult(null);
-      showToast("Text pasted. Click Scan Text when ready.");
     } catch {
       showToast("Clipboard permission unavailable — paste with Ctrl/Cmd + V.");
     }
