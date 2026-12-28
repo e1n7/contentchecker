@@ -3,7 +3,7 @@ import "goey-toast/styles.css";
 import Script from "next/script";
 import { headers } from "next/headers";
 
-const PRODUCTION_URL = "https://contentchecker.dpdns.org";
+const PRODUCTION_URL = "https://contentchecker.dpdns.org/";
 const ICON_VERSION = "content-checker-2026-12-24-1";
 const DESCRIPTION =
   "An independent tool that compares draft text with selected reference word lists. Results are informational and do not predict moderation decisions.";
