@@ -88,16 +88,16 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        {children}
+        <Script
+          id="google-tag-manager"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NF5KSVH5"
+          strategy="beforeInteractive"
+          async
+        />
         <Script id="google-tag-manager-data-layer" strategy="beforeInteractive">
           {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`}
         </Script>
-        <Script
-          id="google-tag-manager"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-NM9LTT44"
-          strategy="afterInteractive"
-          async
-        />
+        {children}
       </body>
     </html>
   );
