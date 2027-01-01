@@ -20,6 +20,9 @@ export async function generateMetadata() {
     title: "Content Checker",
     description: DESCRIPTION,
     applicationName: "Content Checker",
+    verification: {
+      google: "oVc4XURq9_XBWe5UTFacCfLp61dTBx3aWCGSzDF0jrA",
+    },
     alternates: {
       canonical: PRODUCTION_URL,
     },
