@@ -94,6 +94,12 @@ export default function RootLayout({ children }) {
           strategy="beforeInteractive"
           async
         />
+        <Script
+          id="google-tag-manager-k69qm5p6"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-K69QM5P6"
+          strategy="beforeInteractive"
+          async
+        />
         <Script id="google-tag-manager-data-layer" strategy="beforeInteractive">
           {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`}
         </Script>
